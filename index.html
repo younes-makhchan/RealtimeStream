@@ -26,7 +26,11 @@
             <option value="zh">Chinese</option>
             <option value="ko">Korean</option>
         </select>
-        <button type="submit">Upload Video</button>
+        <button type="submit" id="uploadButton">Upload Video</button>
+        <div id="loadingSpinner" style="display: none; margin-top: 10px;">
+            <div class="spinner"></div>
+            <span>Uploading and processing video...</span>
+        </div>
     </form>
     <video id="videoPlayer" class="video-js" controls width="640" height="360"></video>
     <script src="https://vjs.zencdn.net/8.23.4/video.min.js"></script>
