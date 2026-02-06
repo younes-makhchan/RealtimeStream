@@ -3,7 +3,7 @@ import asyncio
 import os
 import subprocess
 import json
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import whisper
@@ -89,10 +89,10 @@ def get_whisper_model():
         whisper_model = whisper.load_model("base")
     return whisper_model
 
-def transcribe_chunk(chunk_path: str) -> str:
+def transcribe_chunk(chunk_path: str, language: str) -> str:
     """Transcribe chunk with Whisper and return VTT content"""
     model = get_whisper_model()
-    result = model.transcribe(chunk_path, language="en")
+    result = model.transcribe(chunk_path, language=language)
     # Convert to VTT format
     vtt = "WEBVTT\n\n"
     for segment in result['segments']:
@@ -125,7 +125,7 @@ def convert_to_ts(mp4_path: str, ts_path: str):
 
 
 @app.post("/upload")
-async def upload_file(file: UploadFile = File(...)):
+async def upload_file(file: UploadFile = File(...), caption_language: str = Form(...)):
     extension = file.filename.split('.')[-1] if '.' in file.filename else ''
     unique_filename = f"{uuid.uuid4().hex}.{extension}"
     input_path = f"assets/{unique_filename}"
@@ -171,32 +171,37 @@ async def upload_file(file: UploadFile = File(...)):
         f.write(m3u8_content)
 
     # Start processing in background
-    asyncio.get_event_loop().run_in_executor(None, process_video_sync, video_id, chunk_files)
+    asyncio.get_event_loop().run_in_executor(None, process_video_sync, video_id, chunk_files, caption_language)
 
     # Return immediately so streaming can start
     return {"m3u8": f"hls/{video_id}/output.m3u8", "video_id": video_id}
 
-def process_video_sync(video_id: str, chunk_files: list):
-    """Process each chunk: transcribe, burn subtitles, convert to TS"""
+def process_video_sync(video_id: str, chunk_files: list, caption_language: str):
+    """Process each chunk: conditionally transcribe, burn subtitles, convert to TS"""
     hls_dir = f"assets/hls/{video_id}"
     chunks_dir = f"chunks/{video_id}"
 
     for i, chunk_file in enumerate(chunk_files):
         chunk_mp4 = os.path.join(chunks_dir, chunk_file)
 
-        # Transcribe
-        vtt_content = transcribe_chunk(chunk_mp4)
-        vtt_path = chunk_mp4.replace('.mp4', '.vtt')
-        with open(vtt_path, 'w') as f:
-            f.write(vtt_content)
+        if caption_language == "none":
+            # No captions, convert directly to TS
+            ts_path = os.path.join(hls_dir, f"segment_{i:04d}.ts")
+            convert_to_ts(chunk_mp4, ts_path)
+        else:
+            # Transcribe with specified language
+            vtt_content = transcribe_chunk(chunk_mp4, caption_language)
+            vtt_path = chunk_mp4.replace('.mp4', '.vtt')
+            with open(vtt_path, 'w') as f:
+                f.write(vtt_content)
 
-        # Burn subtitles
-        subtitled_mp4 = chunk_mp4.replace('.mp4', '_sub.mp4')
-        burn_subtitles(chunk_mp4, vtt_path, subtitled_mp4)
+            # Burn subtitles
+            subtitled_mp4 = chunk_mp4.replace('.mp4', '_sub.mp4')
+            burn_subtitles(chunk_mp4, vtt_path, subtitled_mp4)
 
-        # Convert to TS
-        ts_path = os.path.join(hls_dir, f"segment_{i:04d}.ts")
-        convert_to_ts(subtitled_mp4, ts_path)
+            # Convert to TS
+            ts_path = os.path.join(hls_dir, f"segment_{i:04d}.ts")
+            convert_to_ts(subtitled_mp4, ts_path)
 
 @app.get("/status/{video_id}")
 async def get_status(video_id: str):
