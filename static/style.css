@@ -1,0 +1,17 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: lightblue;
+    text-align: center;
+    padding: 50px;
+}
+
+h1 {
+    color: darkblue;
+}
+
+button {
+    padding: 10px 20px;
+    background-color: white;
+    border: 1px solid darkblue;
+    cursor: pointer;
+}

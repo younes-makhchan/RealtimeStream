@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FastAPI Web App</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://vjs.zencdn.net/8.23.4/video-js.css" rel="stylesheet" />
+
+</head>
+<body>
+    <h1>Hello from FastAPI!</h1>
+    <button onclick="greet()">Click me</button>
+    <form enctype="multipart/form-data" method="post" id="uploadForm">
+        <input type="file" name="file" accept="video/*" required>
+        <button type="submit">Upload Video</button>
+    </form>
+    <video id="videoPlayer" class="video-js" controls width="640" height="360"></video>
+    <script src="https://vjs.zencdn.net/8.23.4/video.min.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+</html>

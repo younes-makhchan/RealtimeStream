@@ -1,0 +1,50 @@
+ere is the outline for your 7-slide presentation. This flow moves from the "obvious" (but flawed) traditional method to the technical solution using FFmpeg.
+
+Slide 1: The "Just Upload It" Myth
+Title: The Traditional Way: Just Upload & Play
+
+Description: A simple human-centric illustration showing a user uploading a single, large .mp4 file to a server.
+
+Visual: A person smiling, thinking a single link is all they need for the whole world to watch their video.
+
+Slide 2: The Buffering Bottleneck
+Title: The Problem: The "One Size" Failure
+
+Description: Explains why a single file fails. If the file is 1080p and the user is on 3G, the video stops to buffer. If the user is on Fiber but the file is 480p, it looks terrible.
+
+Visual: A "Loading..." spinner over a frustrated face, contrasting a giant file trying to fit through a tiny straw.
+
+Slide 3: The User’s Reality
+Title: Connection Is a Moving Target
+
+Description: Highlights that internet speed isn't constant. It drops when you enter an elevator or fluctuates based on network congestion.
+
+Visual: A jagged line graph representing internet speed, showing "Highs" and "Lows" over time.
+
+Slide 4: The Dream State
+Title: What We Want: Adaptive Fluidity
+
+Description: We want the video to keep playing no matter what. If the speed drops, the quality should drop instantly to prevent a freeze, then scale back up when the signal improves.
+
+Visual: A smooth, continuous flow of water that changes color (quality) but never stops moving.
+
+Slide 5: The Strategy (The Abstract Way)
+Title: The Solution: Chop & Multiply
+
+Description: Instead of one giant file, we create a "Quality Ladder" (multiple versions) and "Segments" (small 2-10 second chunks).
+
+Visual: A single film strip being sliced into tiny blocks and stacked into three levels: Low, Medium, and High.
+
+Slide 6: The Architect (FFmpeg in Action)
+Title: How to Achieve It: The FFmpeg Pipeline
+
+Description: This slide introduces the actual command logic. It explains that FFmpeg takes the source and outputs folders of segments plus a "Manifest" file.
+
+Visual: A "Magic Box" icon labeled FFmpeg. Source video goes in; a folder of .ts segments and an .m3u8 playlist comes out.
+
+Slide 7: The Mastermind File
+Title: The Manifest: The Player’s GPS
+
+Description: Explains the role of the .m3u8 or .mpd file. It’s a text file that tells the player: "If the speed is X, grab segment Y from the High-Quality folder."
+
+Visual: A simple text list acting as a "Director" pointing a video player to different boxes based on a "Speedometer."
